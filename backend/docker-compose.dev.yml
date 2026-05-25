@@ -1,0 +1,32 @@
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_DEBUGPY: "true"
+    develop:
+      watch:
+        - path: .
+          target: /app
+          action: sync
+        - path: pyproject.toml
+          action: rebuild
+        - path: uv.lock
+          action: rebuild
+        - path: Dockerfile
+          action: rebuild
+    command: >
+      python -m debugpy --listen 0.0.0.0:5678 --wait-for-client
+      -m uvicorn main:app --host 0.0.0.0 --port 80 --reload
+    ports:
+      - "8080:80"
+      - "5678:5678"
+    env_file:
+      - ../.env
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

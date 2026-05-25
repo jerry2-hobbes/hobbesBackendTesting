@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#111318"/>
+  <text x="88" y="120" fill="#f7f7f4" font-family="Arial, sans-serif" font-size="46" font-weight="700">Why startups need Ramp</text>
+  <g fill="#1c222d" stroke="#364153">
+    <rect x="88" y="190" width="330" height="330" rx="18"/>
+    <rect x="475" y="190" width="330" height="330" rx="18"/>
+    <rect x="862" y="190" width="330" height="330" rx="18"/>
+  </g>
+  <text x="122" y="260" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" font-weight="700">Spend is scattered</text>
+  <text x="122" y="322" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="23">Cards, reimbursements, vendors, and bills live in separate workflows.</text>
+  <text x="509" y="260" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" font-weight="700">Controls are manual</text>
+  <text x="509" y="322" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="23">Finance teams need policy-based approvals before spend happens.</text>
+  <text x="896" y="260" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" font-weight="700">Close takes too long</text>
+  <text x="896" y="322" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="23">Month-end slows down when receipts and GL mappings are messy.</text>
+</svg>

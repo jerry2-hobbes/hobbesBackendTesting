@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Ramp demo finance workflow thumbnail">
+  <rect width="1280" height="720" fill="#f7f8fb"/>
+  <rect x="72" y="72" width="1136" height="576" rx="24" fill="#ffffff" stroke="#d7dce5" stroke-width="3"/>
+  <rect x="116" y="124" width="230" height="472" rx="12" fill="#111827"/>
+  <rect x="390" y="124" width="742" height="90" rx="12" fill="#eef2f7"/>
+  <rect x="390" y="246" width="326" height="136" rx="12" fill="#dbeafe"/>
+  <rect x="744" y="246" width="388" height="136" rx="12" fill="#dcfce7"/>
+  <rect x="390" y="414" width="742" height="132" rx="12" fill="#fff7ed"/>
+  <text x="390" y="602" fill="#111827" font-family="Arial, sans-serif" font-size="42" font-weight="700">Ramp finance workflow intelligence</text>
+</svg>

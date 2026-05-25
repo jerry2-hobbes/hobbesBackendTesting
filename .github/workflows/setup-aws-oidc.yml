@@ -1,0 +1,59 @@
+name: Setup AWS OIDC Provider
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup-oidc:
+    name: Setup OIDC Provider and Roles
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Display Setup Instructions
+        run: |
+          echo "==================================="
+          echo "AWS OIDC Provider Setup Instructions"
+          echo "==================================="
+          echo ""
+          echo "Run these commands in AWS CloudShell or with AWS CLI:"
+          echo ""
+          echo "1. Create OIDC Provider:"
+          echo "aws iam create-open-id-connect-provider \\"
+          echo "  --url https://token.actions.githubusercontent.com \\"
+          echo "  --client-id-list sts.amazonaws.com \\"
+          echo "  --thumbprint-list 6938fd4d98bab03faadb97b34396831e3780aea1"
+          echo ""
+          echo "2. Create IAM Role with this trust policy:"
+          cat << 'EOF'
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": {
+                  "Federated": "arn:aws:iam::YOUR_ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+                },
+                "Action": "sts:AssumeRoleWithWebIdentity",
+                "Condition": {
+                  "StringEquals": {
+                    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                  },
+                  "StringLike": {
+                    "token.actions.githubusercontent.com:sub": "repo:YOUR_GITHUB_ORG/OnboardingDemo:*"
+                  }
+                }
+              }
+            ]
+          }
+          EOF
+          echo ""
+          echo "3. Attach these policies to the role:"
+          echo "   - AmazonEC2ContainerRegistryPowerUser"
+          echo "   - AmazonECS_FullAccess"
+          echo "   - Custom policy for CodeDeploy (if using blue-green)"
+          echo ""
+          echo "4. Add the role ARN as a GitHub secret:"
+          echo "   Name: AWS_ROLE_TO_ASSUME"
+          echo "   Value: arn:aws:iam::YOUR_ACCOUNT_ID:role/GitHubActions-OnboardingDemo-Role"
+          echo ""
+          echo "==================================="

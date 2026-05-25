@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1
+
+# ============================================
+# Asset Extraction Workflow Lambda — Container Image
+# ============================================
+# Image for Step Functions Lambda steps that handle onboarding asset extraction.
+# Lighter than the segmentation Lambda (no ffmpeg needed).
+# Handles video download + Gemini analysis, PDF extraction, URL extraction,
+# cross-document synthesis (Claude), and DB updates.
+#
+# Build:
+#   docker build -f Dockerfile.extraction -t hobbes-extraction-lambda .
+#
+# The Lambda handler entry point is:
+#   lambda_handlers.extraction_step_handler.lambda_handler
+
+# ── Stage 1: Builder ─────────────────────────────────────────────────
+FROM public.ecr.aws/lambda/python:3.12 AS builder
+
+WORKDIR /tmp/build
+
+COPY pyproject.toml uv.lock ./
+
+# Install build tools + uv, then export and install deps.
+# Uses the same dependency group as segmentation (minus ffmpeg).
+RUN dnf install -y gcc gcc-c++ make && \
+    pip install --no-cache-dir --timeout=300 --retries=5 uv && \
+    uv export --frozen --no-dev --no-emit-project --extra segmentation -o requirements.lock && \
+    pip install --no-cache-dir -r requirements.lock && \
+    dnf clean all
+
+# ── Stage 2: Lambda runtime ──────────────────────────────────────────
+FROM public.ecr.aws/lambda/python:3.12
+
+# Copy installed Python packages from builder (same base image, same paths).
+COPY --from=builder /var/lang/lib/python3.12/site-packages /var/lang/lib/python3.12/site-packages
+COPY --from=builder /var/lang/bin /var/lang/bin
+
+# Download NLTK data (used by some evaluators)
+RUN python -c "import nltk; nltk.download('punkt_tab', download_dir='/usr/local/share/nltk_data')" 2>/dev/null || true
+
+# Copy application code into the Lambda task root
+COPY . ${LAMBDA_TASK_ROOT}/
+
+# Lambda handler: module_path.function_name
+CMD ["lambda_handlers.extraction_step_handler.lambda_handler"]

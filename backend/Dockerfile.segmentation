@@ -1,0 +1,60 @@
+# syntax=docker/dockerfile:1
+
+# ============================================
+# Video Segmentation Workflow Lambda — Container Image
+# ============================================
+# Image for Step Functions Lambda steps that handle video segmentation.
+# Includes ffmpeg (required for thumbnail/clip generation and audio extraction).
+#
+# Build:
+#   docker build -f Dockerfile.segmentation -t hobbes-segmentation-lambda .
+#
+# The Lambda handler entry point is:
+#   lambda_handlers.segmentation_step_handler.lambda_handler
+
+# ── Stage 1: Builder ─────────────────────────────────────────────────
+# Use the same Amazon Linux 2023-based Lambda image for building so that
+# C extensions (e.g. cryptography, numpy) are compiled against the same
+# glibc as the runtime — avoids ImportError / symbol-lookup failures.
+FROM public.ecr.aws/lambda/python:3.12 AS builder
+
+WORKDIR /tmp/build
+
+COPY pyproject.toml uv.lock ./
+
+# Install build tools + uv, then export and install deps.
+# The Lambda base image uses microdnf (AL2023).
+RUN dnf install -y gcc gcc-c++ make && \
+    pip install --no-cache-dir --timeout=300 --retries=5 uv && \
+    uv export --frozen --no-dev --no-emit-project --extra segmentation -o requirements.lock && \
+    pip install --no-cache-dir -r requirements.lock && \
+    dnf clean all
+
+# ── Stage 2: Lambda runtime ──────────────────────────────────────────
+FROM public.ecr.aws/lambda/python:3.12
+
+# Copy installed Python packages from builder (same base image, same paths).
+COPY --from=builder /var/lang/lib/python3.12/site-packages /var/lang/lib/python3.12/site-packages
+COPY --from=builder /var/lang/bin /var/lang/bin
+
+# Install ffmpeg — required for thumbnail extraction, clip trimming,
+# audio extraction, and video duration detection.
+# AL2023 Lambda base image doesn't have ffmpeg in its repos, so we
+# download a static build from the official ffmpeg project.
+RUN dnf install -y tar xz && \
+    curl -L https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-arm64-static.tar.xz -o /tmp/ffmpeg.tar.xz && \
+    tar -xf /tmp/ffmpeg.tar.xz -C /tmp && \
+    cp /tmp/ffmpeg-*-arm64-static/ffmpeg /usr/local/bin/ffmpeg && \
+    cp /tmp/ffmpeg-*-arm64-static/ffprobe /usr/local/bin/ffprobe && \
+    chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe && \
+    rm -rf /tmp/ffmpeg* && \
+    dnf remove -y tar xz && dnf clean all
+
+# Download NLTK data (used by some evaluators)
+RUN python -c "import nltk; nltk.download('punkt_tab', download_dir='/usr/local/share/nltk_data')" 2>/dev/null || true
+
+# Copy application code into the Lambda task root
+COPY . ${LAMBDA_TASK_ROOT}/
+
+# Lambda handler: module_path.function_name
+CMD ["lambda_handlers.segmentation_step_handler.lambda_handler"]

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#111315"/>
+  <text x="88" y="118" fill="#f7f7f4" font-family="Arial, sans-serif" font-size="46" font-weight="700">Finance workflow intelligence</text>
+  <rect x="88" y="174" width="1104" height="390" rx="18" fill="#181d24" stroke="#2f3948"/>
+  <text x="128" y="242" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" font-weight="700">What Ramp buyers ask</text>
+  <text x="128" y="318" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="26">- Card policies, approvals, and department budgets</text>
+  <text x="128" y="372" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="26">- Expense automation and reimbursement workflows</text>
+  <text x="128" y="426" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="26">- NetSuite, QuickBooks, and GL mapping readiness</text>
+  <text x="128" y="480" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="26">- Security, audit logs, and procurement requirements</text>
+</svg>

@@ -1,0 +1,24 @@
+# Redis override - adds Redis and configures multi-worker
+# Usage: docker compose -f docker-compose.yml -f docker-compose.redis.yml up --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  fastapi:
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_ENABLED=true
+      - UVICORN_WORKERS=2
+    command: python -m uvicorn main:app --host 0.0.0.0 --port 80 --workers 2
+    depends_on:
+      redis:
+        condition: service_healthy

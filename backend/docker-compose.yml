@@ -1,0 +1,27 @@
+# Hobbes Backend Docker Compose
+#
+# Usage:
+#   make up      # Standard backend (single worker)
+#   make dev     # Dev mode with debugpy + hot reload
+#   make redis   # With Redis + multi-worker
+#   make down    # Stop all containers
+#
+# Or manually:
+#   docker compose up --build
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.yml -f docker-compose.redis.yml up --build
+
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_DEBUGPY: "false"
+    ports:
+      - "8000:80"
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped

@@ -1,0 +1,32 @@
+Total: 30 evaluators
+
+Agentic Flow Control Dataset
+Agentic Flow Control Traces
+Booking CTA Quality
+Booking CTA Quality v2
+Call-to-Action Execution Quality Dataset
+Call-to-Action Execution Quality Traces
+Correctness
+Discovery Execution Integrity
+Discovery Execution Integrity Dataset
+Discovery Execution Integrity Trace
+Dynamic Adaptation Capability Dataset
+Dynamic Adaptation Capability Traces
+Grounding & Guardrail Compliance Dataset
+Grounding & Guardrail Compliance Traces
+Intent Progression Management Dataset
+Intent Progression Management Traces
+Problem Signal Understanding Dataset
+Problem Signal Understanding Trace
+Question Handling & Focus Recovery Dataset
+Question Handling & Focus Recovery Traces
+Reasoning-to-Workflow Alignment Dataset
+Reasoning-to-Workflow Alignment Traces
+Response Precision & Brevity Dataset
+Response Precision & Brevity Traces
+Sales Booking Validator
+Sales Booking Validator Traces v2
+Sales Booking Validator v2
+Sales Discovery Validator
+Sales Discovery Validator v2
+output

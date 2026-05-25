@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#0f1115"/>
+  <text x="88" y="128" fill="#f7f7f4" font-family="Arial, sans-serif" font-size="50" font-weight="700">What finance buyers reveal</text>
+  <text x="88" y="226" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="30">A complete record of workflows, blockers, and next actions.</text>
+  <rect x="88" y="310" width="1104" height="150" rx="18" fill="#182033" stroke="#49617e"/>
+  <text x="128" y="372" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" font-weight="700">Qualified finance workflow packet</text>
+  <text x="128" y="420" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="24">Summary, accounting stack, spend volume, Slack alert, and suggested follow-up.</text>
+</svg>

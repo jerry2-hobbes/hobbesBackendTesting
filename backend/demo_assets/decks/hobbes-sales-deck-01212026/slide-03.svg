@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#101418"/>
+  <text x="90" y="116" fill="#f7f7f4" font-family="Arial, sans-serif" font-size="46" font-weight="700">The finance loop</text>
+  <path d="M184 350 C300 150, 520 150, 636 350 C752 550, 972 550, 1088 350" fill="none" stroke="#7fb3ff" stroke-width="10"/>
+  <g fill="#182033" stroke="#4d6790" stroke-width="2">
+    <circle cx="184" cy="350" r="84"/>
+    <circle cx="636" cy="350" r="84"/>
+    <circle cx="1088" cy="350" r="84"/>
+  </g>
+  <text x="132" y="344" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="700">Control</text>
+  <text x="111" y="382" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="20">employee spend</text>
+  <text x="586" y="344" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="700">Automate</text>
+  <text x="570" y="382" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="20">expenses</text>
+  <text x="1030" y="344" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="700">Sync</text>
+  <text x="1022" y="382" fill="#b8c4d8" font-family="Arial, sans-serif" font-size="20">accounting</text>
+</svg>

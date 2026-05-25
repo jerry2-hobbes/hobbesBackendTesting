@@ -1,0 +1,11 @@
+persona,goal,constraints,expected_output
+"Founder at a small B2B SaaS, wearing sales + marketing hats, exploring if Hobbes is overkill or a fit.","Get a quick overview of the product and see if it fits a small team.","Demo-first, concise responses, 2–3 turns of discovery max.",""
+"Head of Growth at a mid-market SaaS with a recent inbound spike and limited sales capacity.","Understand how Hobbes handles inbound interest and speeds up demo flow.","Ask 1–2 discovery questions then show an overview demo.",""
+"RevOps manager evaluating tools but unsure of the main use case yet.","See a platform overview and learn the primary workflows.","Discover primary use case quickly and demo the platform.",""
+"VP Sales at a SaaS with heavy inbound demo requests and slow response times.","See how Hobbes handles inbound demos and booking.","Discovery should identify inbound use case then show a relevant demo.",""
+"Sales leader running outbound campaigns who wants more demos without hiring.","Evaluate if Hobbes can qualify outbound leads and move deals forward.","Ask for outbound context and demo qualification flow.",""
+"Head of Sales at a B2B SaaS with both inbound and outbound motion.","Understand how Hobbes adapts demos based on lead source.","Discovery must identify motion type and show a tailored demo.",""
+"Customer Success lead trying to reduce onboarding time for new customers.","See how Hobbes can help with onboarding or training.","Ask about onboarding use case and show onboarding-related demo.",""
+"Ops lead who wants to know how long implementation takes and what it involves.","Understand timeline to go live and what’s required to get started.","Give a brief discovery question, then show implementation timeline.",""
+"RevOps leader who cares about CRM + Slack integrations.","Confirm integrations and how data flows into their stack.","Confirm stack quickly then show integrations demo/slide.",""
+"Founder comparing Hobbes to chatbot and video demo tools, price-sensitive.","Understand how Hobbes differs and whether pricing makes sense.","Acknowledge comparison, show differentiation, and soft CTA.",""

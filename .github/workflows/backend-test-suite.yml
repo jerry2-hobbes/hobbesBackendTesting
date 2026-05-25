@@ -1,0 +1,198 @@
+name: Backend Test Suite
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: backend-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    env:
+      ENV: test
+      JWT_SECRET_KEY: test-only-secret
+      JWT_DURATION_MINUTES: "60"
+      REDIS_ENABLED: "false"
+      LANGFUSE_ENABLED: "false"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/pyproject.toml
+            backend/uv.lock
+
+      - name: Install backend dependencies
+        run: uv sync --extra test
+
+      - name: Run backend non-integration test suite with report artifacts
+        id: backend-tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p reports/tests
+          uv run --extra test pytest tests -m "not integration" \
+            --cov=voice_pipeline --cov=services \
+            --cov-report=term-missing \
+            --cov-report=xml:reports/tests/coverage.xml \
+            --junitxml=reports/tests/junit.xml \
+            -q | tee reports/tests/pytest.out
+
+      - name: Build PR comment report
+        if: always()
+        run: |
+          python - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          marker = "<!-- backend-test-suite-report -->"
+          report_dir = Path("reports/tests")
+          pytest_out = report_dir / "pytest.out"
+          coverage_xml = report_dir / "coverage.xml"
+          comment_path = report_dir / "pr-comment.md"
+
+          summary_line = "No pytest summary found."
+          if pytest_out.exists():
+            lines = [line.strip() for line in pytest_out.read_text(encoding="utf-8", errors="ignore").splitlines() if line.strip()]
+            for line in reversed(lines):
+              if re.search(r"\b(\d+)\s+(passed|failed|error|errors|skipped|xfailed|xpassed)\b", line):
+                summary_line = line
+                break
+
+          total_coverage = "n/a"
+          target_files = {
+            "pipecat_voice_agent.py": ["voice_pipeline/audio/pipecat_voice_agent.py", "audio/pipecat_voice_agent.py"],
+            "sales_agent_service.py": ["voice_pipeline/services/sales_agent_service.py", "services/sales_agent_service.py"],
+            "pipecat_tool_handlers.py": ["voice_pipeline/tools/pipecat_tool_handlers.py", "tools/pipecat_tool_handlers.py"],
+            "api.py": ["voice_pipeline/api.py", "api.py"],
+          }
+          file_coverage = {key: "n/a" for key in target_files}
+          if coverage_xml.exists():
+            root = ET.parse(coverage_xml).getroot()
+            try:
+              total_coverage = f"{float(root.attrib.get('line-rate', 0.0)) * 100:.1f}%"
+            except ValueError:
+              total_coverage = "n/a"
+            for class_node in root.findall(".//class"):
+              filename = class_node.attrib.get("filename")
+              if not filename:
+                continue
+              for label, suffixes in target_files.items():
+                if any(filename.endswith(suffix) for suffix in suffixes):
+                  try:
+                    file_coverage[label] = f"{float(class_node.attrib.get('line-rate', 0.0)) * 100:.1f}%"
+                  except ValueError:
+                    file_coverage[label] = "n/a"
+
+          status = "passed" if "${{ steps.backend-tests.outcome }}" == "success" else "failed"
+          status_emoji = "✅" if status == "passed" else "❌"
+          run_url = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          body = f"""{marker}
+          ### Backend Test Suite
+          - Result: {status_emoji} **{status.upper()}**
+          - Pytest summary: `{summary_line}`
+          - Coverage (`voice_pipeline` + `services`): `{total_coverage}`
+          - Run: [View workflow run]({run_url})
+
+          | File | Coverage |
+          | --- | --- |
+          | `pipecat_voice_agent.py` | `{file_coverage["pipecat_voice_agent.py"]}` |
+          | `sales_agent_service.py` | `{file_coverage["sales_agent_service.py"]}` |
+          | `pipecat_tool_handlers.py` | `{file_coverage["pipecat_tool_handlers.py"]}` |
+          | `api.py` | `{file_coverage["api.py"]}` |
+          """
+
+          comment_path.write_text(body.strip() + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload backend test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-suite-artifacts
+          path: |
+            backend/reports/tests/pytest.out
+            backend/reports/tests/junit.xml
+            backend/reports/tests/coverage.xml
+            backend/reports/tests/pr-comment.md
+          if-no-files-found: warn
+
+      - name: Add/update PR test report comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- backend-test-suite-report -->';
+            const path = 'backend/reports/tests/pr-comment.md';
+
+            if (!fs.existsSync(path)) {
+              core.warning(`No PR comment report found at ${path}`);
+              return;
+            }
+
+            const body = fs.readFileSync(path, 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+
+            const existing = comments.find(
+              c => c.user?.type === 'Bot' && c.body && c.body.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+      - name: Append report to workflow summary
+        if: always()
+        run: |
+          if [ -f reports/tests/pr-comment.md ]; then
+            grep -v '^<!-- backend-test-suite-report -->$' reports/tests/pr-comment.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail workflow if tests failed
+        if: steps.backend-tests.outcome == 'failure'
+        run: exit 1

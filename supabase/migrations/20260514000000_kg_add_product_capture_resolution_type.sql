@@ -1,0 +1,31 @@
+-- Knowledge gap classification refinement: product-capture resolution path.
+--
+-- Adds 'product_capture' to the knowledge_gap_resolution_type enum. When the
+-- consolidator classifies a gap with this value the platform surfaces a
+-- "Capture demo" button that launches a fresh Demo Studio recording linked to
+-- the gap; once finalized + segmented, the user applies it to resolve the gap.
+--
+-- Splits the previous classification into three buckets:
+--   - other            — gap is fixed by attaching an existing knowledge
+--                        source (video / presentation deck / documentation).
+--   - product_capture  — gap requires a UI flow or feature demonstration
+--                        that cannot be conveyed by existing content; the
+--                        right fix is to record a new demo capture.
+--   - config_change    — gap is fixed by updating runtime configuration
+--                        (integrations, toggles, credentials, settings).
+--
+-- The classifier prompt and frontend filter are updated to surface this new
+-- bucket; existing rows keep their current value and migrate naturally on
+-- the next consolidation pass per the existing merge rule.
+--
+-- Safe to run inside a transaction on PG 12+: ALTER TYPE ADD VALUE is allowed
+-- in a transaction; the only restriction is that the new value can't be USED
+-- in the same transaction. Nothing in this migration references the new
+-- 'product_capture' value, so the rule is not exercised.
+--
+-- The transient status string `resolving_via_product_capture` used by the
+-- in-flight protection logic does NOT require a migration: the `status`
+-- column on knowledge_gap_summaries is a free-form VARCHAR(32) and the
+-- existing `resolving_via_prompt` value follows the same convention.
+
+ALTER TYPE knowledge_gap_resolution_type ADD VALUE IF NOT EXISTS 'product_capture';

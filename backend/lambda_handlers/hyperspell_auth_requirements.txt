@@ -1,0 +1,4 @@
+hyperspell>=0.22.1
+exceptiongroup
+aiohttp>=3.13.4
+boto3>=1.26.0

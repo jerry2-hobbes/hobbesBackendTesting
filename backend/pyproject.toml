@@ -1,0 +1,126 @@
+[project]
+name = "onboarding-backend"
+version = "0.1.0"
+description = "FastAPI backend for OnboardingDemo using Gemini API."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.6",
+    "uvicorn>=0.34.0",
+    "python-multipart>=0.0.27",
+    "python-dotenv>=1.2.2",
+    "google-genai>=1.40.0",
+    "websockets>=15.0.1",
+    "aiortc>=1.9.0",
+    "pydantic>=2.0.0",
+    "email-validator>=2.0.0",
+    "sendgrid>=6.11.0",
+    "supabase>=2.18.0",
+    "gotrue>=2.10.0",
+    "requests>=2.33.0",
+    # PostgreSQL and SQLAlchemy dependencies
+    "sqlalchemy>=2.0.0",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.0",  # Synchronous PostgreSQL driver for sync eval utilities
+    "alembic>=1.13.0",
+    "hyperspell==0.22",
+    # Authentication dependencies
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.3.0",
+    "httpx>=0.24.0",
+    # Google API client dependencies
+    "google-auth>=2.30.0",
+    "google-auth-oauthlib>=1.2.0",
+    "google-auth-httplib2>=0.2.0",
+    # TODO: Migrate to google-genai (google-generativeai is deprecated)
+    # See presentation_service.py for migration steps
+    "google-generativeai>=0.8.0",  # DEPRECATED - switch to google-genai
+    # "google-genai>=0.1.0",  # Uncomment after migrating presentation_service.py
+    "numpy>=1.24.0",
+    "aiohttp>=3.13.4",
+    "aiofiles>=24.1.0",
+    "sentry-sdk[fastapi]>=2.35.0",
+    "websocket-client>=1.6.0",  # For OpenAI Realtime WebSocket connection
+    "browserbase>=1.7.0",
+    "openai>=1.52.0",
+    "anthropic>=0.40.0",  # For Claude AI
+    "pytz>=2024.1",  # For timezone handling
+    "exa-py>=1.15.6",  # For Exa API enrichment
+    "tldextract>=5.1.0",  # Public Suffix List lookup for registrable-domain extraction (Accounts feature)
+    "rich>=13.0.0",  # For rich console output
+    "pillow>=12.2.0",  # Image processing
+    "python-pptx>=0.6.23",  # PowerPoint file processing
+    "pdf2image>=1.17.0",  # PDF to image conversion (requires poppler)
+    "loguru>=0.7.0",  # Logging for phone audio module
+    # Voice deps (pipecat, cartesia, onnxruntime) moved to [project.optional-dependencies] voice
+    "pydub>=0.25.1",  # Audio format conversion (WAV to MP3) - requires ffmpeg
+    "langfuse>=4.0.0,<5",  # Langfuse v4 for real-time UI updates and new public APIs
+    "slack-sdk>=3.27.0",  # Slack bot integration
+    "cachetools>=5.3.0",  # Thread-safe caching utilities
+    "modal>=0.64.0",  # Serverless video processing
+    "redis[hiredis]>=5.0.0",  # Redis client with hiredis parser for multi-worker coordination
+    "dnspython>=2.4.0",  # Async DNS MX lookups for email validation
+    "boto3>=1.34.0",  # AWS SDK for Step Functions dispatch
+    "daytona>=0.166.0",  # Experimental sandbox provider for hosted code demos
+]
+
+[project.optional-dependencies]
+voice = [
+    "pipecat-ai[google,cartesia,elevenlabs,openai]>=1.1.0",  # Pipecat with OpenAI Responses, Google, Cartesia, and ElevenLabs support
+    "cartesia>=1.0.0",  # Direct import in phone/services/video_frame_service.py
+    "onnxruntime>=1.16.0",  # Required by pipecat for Silero VAD model
+]
+segmentation = [
+    "cartesia>=1.0.0",  # Cartesia ink-whisper transcription in video_frame_service.py
+]
+test = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.0.0",
+    "pytest-mock>=3.10.0",
+    "httpx>=0.24.0"
+]
+
+[project.scripts]
+test = "run_tests:main"
+seed = "scripts.seed_database:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+markers = [
+    "asyncio: mark test as async",
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--disable-warnings"
+]
+
+[tool.coverage.run]
+source = ["db"]
+omit = [
+    "*/tests/*",
+    "*/__pycache__/*",
+    "*/migrations/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]

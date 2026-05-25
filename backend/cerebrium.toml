@@ -1,0 +1,27 @@
+[cerebrium.deployment]
+name = "onboarding-demo"
+python_version = "3.11"
+include = ["./*", "main.py", "cerebrium.toml",]
+exclude = ["./.venv", "./lambda_handlers", "./lambda-packages"]
+disable_auth = true
+
+[cerebrium.hardware]
+region = "us-east-1"
+provider = "aws"
+compute = "CPU"
+cpu = 2
+memory = 3.0
+gpu_count = 0
+
+[cerebrium.scaling]
+min_replicas = 0
+max_replicas = 5
+cooldown = 30
+replica_concurrency = 10
+scaling_metric = "concurrency_utilization"
+scaling_target = 80
+
+[cerebrium.runtime.custom]
+port = 8000
+healthcheck_endpoint = "/health"
+dockerfile_path = "./Dockerfile"
